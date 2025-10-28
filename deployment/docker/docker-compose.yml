@@ -1,0 +1,93 @@
+version: '3.8'
+
+services:
+  mongodb:
+    image: mongo:7.0
+    container_name: idp-mongodb
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongodb_data:/data/db
+    environment:
+      - MONGO_INITDB_DATABASE=idp
+    networks:
+      - idp-network
+
+  redis:
+    image: redis:7-alpine
+    container_name: idp-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    networks:
+      - idp-network
+
+  backend:
+    build:
+      context: ../../backend
+      dockerfile: Dockerfile
+    container_name: idp-backend
+    ports:
+      - "5001:5000"
+    env_file:
+      - .env
+    environment:
+      - NODE_ENV=production
+      - MONGODB_URI=mongodb://mongodb:27017/idp
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+      - PORT=5000
+    volumes:
+      - ../../backend/uploads:/app/uploads
+    depends_on:
+      - mongodb
+      - redis
+    networks:
+      - idp-network
+    restart: unless-stopped
+
+  backend-worker:
+    build:
+      context: ../../backend
+      dockerfile: Dockerfile
+    container_name: idp-backend-worker
+    command: npm run worker
+    env_file:
+      - .env
+    environment:
+      - NODE_ENV=production
+      - MONGODB_URI=mongodb://mongodb:27017/idp
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+    volumes:
+      - ../../backend/uploads:/app/uploads
+    depends_on:
+      - mongodb
+      - redis
+      - backend
+    networks:
+      - idp-network
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ../../frontend
+      dockerfile: Dockerfile
+    container_name: idp-frontend
+    ports:
+      - "3000:80"
+    depends_on:
+      - backend
+    networks:
+      - idp-network
+    restart: unless-stopped
+
+volumes:
+  mongodb_data:
+  redis_data:
+
+networks:
+  idp-network:
+    driver: bridge
+
