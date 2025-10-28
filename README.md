@@ -22,8 +22,8 @@ A production-ready MERN stack application with AI-powered document analysis, fea
 
 ```bash
 # Clone the repository
-git clone <your-repo-url>
-cd hello
+git clone https://github.com/snehaapratap/IDP.git
+cd IDP
 
 # Configure environment variables
 cd deployment/docker
@@ -262,9 +262,6 @@ This is a learning project demonstrating:
 - Modern architecture patterns
 - Production deployment practices
 
-## 📝 License
-
-MIT License - Feel free to use this project for learning purposes.
 
 ## 👨‍💻 Author
 
